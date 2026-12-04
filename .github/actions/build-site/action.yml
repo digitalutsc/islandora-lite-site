@@ -48,6 +48,27 @@ runs:
         composer config --global --unset github-oauth.github.com
         composer config --global use-github-api false
 
+    # Composer's download and repository cache, kept between runs. Without it
+    # every build fetches all GitHub-hosted packages again, and a few runs
+    # within an hour use up the token's API rate limit (1,000 requests per
+    # hour for the repository): Composer then stops with "Could not
+    # authenticate against github.com".
+    - name: Find the Composer cache
+      if: ${{ !env.ACT }}
+      id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config --global cache-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Composer downloads
+      if: ${{ !env.ACT }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: composer-${{ runner.os }}-php${{ inputs.php }}-drupal${{ inputs.drupal }}-${{ hashFiles('composer.json', 'composer_site.json') }}
+        restore-keys: |
+          composer-${{ runner.os }}-php${{ inputs.php }}-drupal${{ inputs.drupal }}-
+          composer-${{ runner.os }}-php${{ inputs.php }}-
+
     - name: Validate composer.json
       shell: bash
       run: composer validate --no-check-publish
