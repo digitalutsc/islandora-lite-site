@@ -1,0 +1,16 @@
+diff --git a/advanced_search.libraries.yml b/advanced_search.libraries.yml
+index faa7d17..943bba9 100644
+--- a/advanced_search.libraries.yml
++++ b/advanced_search.libraries.yml
+@@ -12,6 +12,11 @@ advanced.search.form:
+   css:
+     component:
+       css/advanced_search.form.css: {}
++  dependencies:
++    - core/drupal
++    - core/drupalSettings
++    - core/jquery
++    - core/once
+ 
+ advanced.search.pager:
+   css:
